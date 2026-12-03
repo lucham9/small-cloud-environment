@@ -1,9 +1,9 @@
 Small cloud environment — Validation record
-Date: November 25, 2026 (America/New_York)
+Date: December 3, 2026 (America/New_York)
 Status: Current region configuration validated locally; no AWS resources deployed.
 
 DESIGN VERIFIED
-  Region: us-east-1; default availability zone: us-east-1a.
+  Region: us-east-2; default availability zone: us-east-2a.
   One VPC: 10.20.0.0/16.
   External subnet: 10.20.1.0/24, firewall and web Ubuntu systems.
   Internal subnet: 10.20.2.0/24, app/monitor Ubuntu systems and four Windows systems.
@@ -35,17 +35,29 @@ TERRAFORM CHECKS
 AWS READ-ONLY PLAN HISTORY
   An earlier us-east-2 revision passed a read-only AWS plan on November 24, 2026:
   88 to add, 0 to change, 0 to destroy. Public Windows/Ubuntu AMI parameters
-  resolved at that time. This historical plan does not validate us-east-1.
+  resolved at that time. This historical plan does not validate the current revision.
   On November 25, 2026, the selected region was changed to us-east-1. The provider,
   default AZ and AZ validation, SSM/KMS ARN validation, IAM KMS service condition,
   firewall SSM client, outputs, examples and test fixtures were updated together.
   Formatting, schema validation, all six mocked tests and rendered Linux bootstrap
-  checks passed again on the current revision. AWS-backed planning in us-east-1
-  has not been performed; regional AMI lookup, quota and capacity remain unverified.
+  checks passed again on that revision. AWS-backed planning in us-east-1
+  was not performed.
+  On December 3, 2026, the selected region was changed back to us-east-2 (Ohio).
+  The provider, default AZ, AZ validation, SSM/KMS ARN validation, IAM KMS service
+  condition, firewall SSM client, outputs, examples and mocked fixtures were updated
+  together. The wrong-region test now verifies rejection of us-east-1a.
+  Formatting, schema validation, all six mocked tests and rendered Linux bootstrap
+  checks passed on this Ohio revision. The VPN rendering check used only a stubbed
+  Ohio SSM client and synthetic key; it made no AWS requests.
+  A new AWS-backed plan was not performed; current regional AMI lookup, quota and
+  capacity remain unverified.
   No apply, quota-change request or deployment workflow was run.
   Temporary credentials and saved plan files are not part of this repository.
 
 BOOTSTRAP CHECKS
+  Linux rendering, Bash/Python syntax, synthetic VPN helper and user-data size
+  checks were rerun on December 3. Windows parser results below are retained from
+  November 25; the Windows startup/helper scripts were not changed by this update.
   PASS — All four Linux user-data scripts rendered and passed Bash syntax checks.
   PASS — Embedded application and VPN helper passed Python syntax checks.
   PASS — VPN helper rendered expected selectors and a quoted synthetic PSK in
@@ -56,6 +68,8 @@ BOOTSTRAP CHECKS
   PASS — All raw EC2 user-data samples below the 16,384-byte limit.
 
 UBUNTU 24.04 LOCAL INTEGRATION
+  These runtime checks were completed on November 25 and were not rerun for the
+  December 3 region-only update. The Linux service definitions are unchanged.
   Tested in a disposable Ubuntu 24.04 container with a separate network namespace:
   PASS — Reference app /health returned HTTP 200 and expected JSON.
   PASS — Unknown application path returned HTTP 404.
